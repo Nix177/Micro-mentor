@@ -1,3 +1,4 @@
+import { prepareSession } from '../session';
 import { useState, useEffect } from 'react';
 import { doc, getDoc, updateDoc, increment } from 'firebase/firestore';
 import { db } from '../firebase';
@@ -8,7 +9,6 @@ import { ArrowLeft, ChevronUp, MessageSquare, Clock, User, Calendar, Share2, Boo
 export default function PostDetail({ postId, onBack }) {
     const [post, setPost] = useState(null);
     const [loading, setLoading] = useState(true);
-    const [showScheduleModal, setShowScheduleModal] = useState(false);
     const [isDemo, setIsDemo] = useState(false);
 
     useEffect(() => {
@@ -217,18 +217,18 @@ export default function PostDetail({ postId, onBack }) {
                             </div>
                             <div>
                                 <h3 className="font-bold text-white">Vous pouvez aider ?</h3>
-                                <p className="text-sm text-green-300/70">Gagnez des crédits</p>
+                                <p className="text-sm text-green-300/70">Rappel personnel</p>
                             </div>
                         </div>
                         <p className="text-sm text-slate-300 mb-4">
-                            Proposez vos disponibilités pour une session de 3 minutes avec l'auteur.
+                            Choisissez quand revenir sur cette question et ajoutez le lien à votre agenda.
                         </p>
                         <button
-                            onClick={() => setShowScheduleModal(true)}
+                            onClick={() => prepareSession(post.title)}
                             className="w-full py-3 bg-green-600 hover:bg-green-500 text-white rounded-xl font-bold transition-all hover:scale-105 flex items-center justify-center gap-2"
                         >
                             <Calendar className="w-5 h-5" />
-                            Je peux aider
+                            Préparer 3 minutes
                         </button>
                     </div>
 
@@ -270,51 +270,6 @@ export default function PostDetail({ postId, onBack }) {
                 </div>
             </div>
 
-            {/* Schedule Modal */}
-            {showScheduleModal && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
-                    <div className="bg-slate-900 border border-slate-700 rounded-2xl p-6 max-w-md w-full">
-                        <div className="flex items-center gap-3 mb-6">
-                            <div className="w-12 h-12 bg-green-500/20 rounded-xl flex items-center justify-center">
-                                <CheckCircle className="w-6 h-6 text-green-400" />
-                            </div>
-                            <div>
-                                <h3 className="text-xl font-bold text-white">Proposer votre aide</h3>
-                                <p className="text-sm text-slate-400">Sélectionnez vos disponibilités</p>
-                            </div>
-                        </div>
-
-                        <div className="space-y-3 mb-6">
-                            {['Maintenant', 'Dans 30 min', 'Dans 1 heure', 'Demain matin'].map((time, i) => (
-                                <button
-                                    key={i}
-                                    className="w-full py-3 px-4 bg-slate-800 hover:bg-slate-700 border border-slate-700 hover:border-blue-500 rounded-xl text-left text-white transition-all"
-                                >
-                                    {time}
-                                </button>
-                            ))}
-                        </div>
-
-                        <div className="flex gap-3">
-                            <button
-                                onClick={() => setShowScheduleModal(false)}
-                                className="flex-1 py-3 bg-slate-800 hover:bg-slate-700 text-white rounded-xl transition-colors"
-                            >
-                                Annuler
-                            </button>
-                            <button
-                                onClick={() => {
-                                    alert('Demande envoyée ! (Demo)');
-                                    setShowScheduleModal(false);
-                                }}
-                                className="flex-1 py-3 bg-green-600 hover:bg-green-500 text-white rounded-xl font-bold transition-colors"
-                            >
-                                Envoyer
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            )}
         </div>
     );
 }
