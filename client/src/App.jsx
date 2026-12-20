@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { BrowserRouter, Routes, Route, useNavigate, useParams } from 'react-router-dom'
+import { HashRouter, Routes, Route, useNavigate, useParams } from 'react-router-dom'
 import { signInAnonymously, onAuthStateChanged } from 'firebase/auth'
 import { auth } from './firebase'
 import { MessageSquare, Clock, Users, Zap, TrendingUp, Shield, Video, Star, ChevronRight, Sparkles } from 'lucide-react'
@@ -28,9 +28,9 @@ function AppContent() {
         });
 
         // Fallback timeout
-        setTimeout(() => setLoading(false), 2000);
+        const timer = setTimeout(() => setLoading(false), 2000);
 
-        return () => unsubscribe();
+        return () => { clearTimeout(timer); unsubscribe(); };
     }, []);
 
     const handleSwitchMode = () => {
@@ -206,10 +206,10 @@ function HomePage({ navigate }) {
                         </span>
                     </button>
 
-                    <button className="px-8 py-4 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white rounded-xl font-bold text-lg transition-all hover:scale-105">
+                    <button onClick={() => navigate("/feed")} className="px-8 py-4 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white rounded-xl font-bold text-lg transition-all hover:scale-105">
                         <span className="flex items-center gap-2">
                             <Video className="w-5 h-5" />
-                            Voir une démo
+                            Explorer les questions
                         </span>
                     </button>
                 </div>
@@ -218,20 +218,21 @@ function HomePage({ navigate }) {
                 <div className="flex flex-wrap justify-center gap-8 text-sm text-slate-400">
                     <div className="flex items-center gap-2">
                         <Shield className="w-4 h-4 text-green-500" />
-                        <span>Paiement sécurisé</span>
+                        <span>Questions par thème</span>
                     </div>
                     <div className="flex items-center gap-2">
                         <Star className="w-4 h-4 text-yellow-500" />
-                        <span>98% satisfaction</span>
+                        <span>Tri par popularité</span>
                     </div>
                     <div className="flex items-center gap-2">
                         <Users className="w-4 h-4 text-blue-500" />
-                        <span>1,200+ mentors vérifiés</span>
+                        <span>Entraide technique</span>
                     </div>
                 </div>
             </section>
 
             {/* Stats Section */}
+            <p className="text-center text-sm text-slate-300">Chiffres de démonstration</p>
             <section className="bg-slate-800/30 border-y border-slate-800 py-12">
                 <div className="max-w-6xl mx-auto px-6">
                     <div className="grid grid-cols-2 md:grid-cols-5 gap-8 text-center">
@@ -397,9 +398,9 @@ function MentorPage() {
 
 function App() {
     return (
-        <BrowserRouter basename="/Micro-mentor">
+        <HashRouter>
             <AppContent />
-        </BrowserRouter>
+        </HashRouter>
     );
 }
 

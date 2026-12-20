@@ -49,12 +49,16 @@ export default function PostFeed({ onPostClick }) {
             setUseDemo(true);
             setLoading(false);
         }
-    }, [sortBy]);
+    }, []);
 
-    const filteredPosts = posts.filter(post =>
-        post.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        post.content.toLowerCase().includes(searchQuery.toLowerCase())
-    );
+    const [unanswered, setUnanswered] = useState(false);
+    const normalize = value => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+    const words = normalize(searchQuery).trim().split(/\s+/);
+    const filteredPosts = posts.filter(post => {
+        if (unanswered && (post.commentCount || 0) > 0) return false;
+        const haystack = normalize([post.title,post.content,...(Array.isArray(post.tags)?post.tags:[])].join(' '));
+        return words.every(word => haystack.includes(word));
+    });
 
     const sortedPosts = [...filteredPosts].sort((a, b) => {
         if (sortBy === 'new') return b.createdAt - a.createdAt;
@@ -106,8 +110,14 @@ export default function PostFeed({ onPostClick }) {
                     />
                 </div>
 
-                {/* Sort buttons */}
-                <div className="flex gap-2">
+                <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+                    <label className="flex items-center gap-2 text-slate-200 cursor-pointer min-h-11">
+                        <input type="checkbox" checked={unanswered} onChange={e=>setUnanswered(e.target.checked)} />
+                        Questions sans réponse
+                    </label>
+                    <span role="status" className="text-sm text-slate-300">{filteredPosts.length} sur {posts.length}</span>
+                </div>
+                <div className="flex flex-wrap gap-2">
                     <SortButton id="new" icon={Clock} label="Récent" />
                     <SortButton id="hot" icon={Flame} label="Populaire" />
                     <SortButton id="top" icon={TrendingUp} label="Top" />
